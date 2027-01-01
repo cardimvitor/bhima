@@ -17,3 +17,10 @@ CALL add_column_if_missing('patient', 'hidden', 'TINYINT(1) UNSIGNED NOT NULL DE
  * @date: 2027-01-01
  */
 CALL zRecomputeStockMovementStatus();
+
+/**
+ * @description: Rebuild the cost center aggregates.  Posting to the general ledger recorded the
+ * income of the cost centers as if it was an expense.
+ * @date: 2027-01-01
+ */
+CALL zRecalculateCostCenterAggregates();
