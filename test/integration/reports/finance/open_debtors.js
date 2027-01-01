@@ -20,4 +20,21 @@ describe(`test/integration${target} Open Debtors Report`, () => {
     expect(debtor.balance).to.be.within(0.01, 999);
     expect(row).to.include(`$${debtor.balance.toFixed(2)}`);
   });
+
+  [0, 1].forEach(showUnverifiedTransactions => {
+    const source = showUnverifiedTransactions ? 'all the transactions' : 'the posted transactions';
+
+    it(`GET ${target} has the totals of the listed debtors for ${source}`, async () => {
+      const res = await agent.get(target)
+        .query({ currencyId : 2, renderer : 'json', showUnverifiedTransactions });
+      expect(res).to.have.status(200);
+
+      const { debtors, aggregates } = res.body;
+      expect(debtors).to.have.length.above(0);
+
+      const balance = debtors.reduce((total, debtor) => total + debtor.balance, 0);
+      expect(aggregates.numDebtors).to.equal(debtors.length);
+      expect(aggregates.balance).to.be.closeTo(balance, 0.0001);
+    });
+  });
 });
